@@ -1,17 +1,18 @@
-# Builds the Docker image of HAF, the one API nodes run (pixarex/haf), and checks it.
+# Builds the Docker image of PAF, the one API nodes run (pixarex/paf), and checks it.
 #
 #   a pull request that touches what the image is made from   builds and checks the image; pushes nothing
-#   a published release (tag vX.Y.Z)                           builds, checks, pushes pixarex/haf:X.Y.Z
+#   a published release (tag vX.Y.Z)                           builds, checks, pushes pixarex/paf:X.Y.Z
 #                                                              and moves the tag `mainnet` to it; a
 #                                                              pre-release does not move `mainnet`
 #   run by hand                                                builds and checks; pushes when asked, and
 #                                                              moves the tag `mainnet` when asked
 #
 # The image is tagged with the version of the node it holds (the `hive` submodule, pixacore), as the
-# images before it: pixadock/pixagram-haf:1.30.1 holds the node of pixadock/pixagram:1.30.1.
+# images before it: pixarex/haf:1.31.1 holds the node of pixarex/pixacore:1.31.1, and
+# pixadock/pixagram-haf:1.30.1 the node of pixadock/pixagram:1.30.1.
 #
 # Pushing needs two secrets, of this repository or of the organization:
-#   DOCKERHUB_USERNAME   a Docker Hub account that can write to pixarex/haf
+#   DOCKERHUB_USERNAME   a Docker Hub account that can write to pixarex/paf
 #   DOCKERHUB_TOKEN      an access token of that account (Read & Write)
 name: Docker image
 
@@ -32,7 +33,7 @@ on:
   workflow_dispatch:
     inputs:
       push:
-        description: Push the image to Docker Hub as pixarex/haf:<version of the node>
+        description: Push the image to Docker Hub as pixarex/paf:<version of the node>
         type: boolean
         default: false
       mainnet:
@@ -48,7 +49,7 @@ permissions:
   contents: read
 
 env:
-  IMAGE: pixarex/haf
+  IMAGE: pixarex/paf
 
 jobs:
   image:
@@ -119,17 +120,17 @@ jobs:
       - name: Check what the image holds
         id: check
         run: |
-          haf=$(git rev-parse HEAD)
+          paf=$(git rev-parse HEAD)
           node=$(git -C hive rev-parse HEAD)
           docker run --rm --entrypoint /home/hived/bin/hived "$IMAGE:build" --version | tail -n 1 | tee hived-version.json
           version=$(jq -r .version.blockchain_version hived-version.json)
           test "$(jq -r .version.node_type hived-version.json)" = mainnet
           test "$(jq -r .version.hive_revision hived-version.json)" = "$node"
-          grep -q "$haf" hived-version.json
+          grep -q "$paf" hived-version.json
           docker run --rm --entrypoint /bin/bash "$IMAGE:build" -c \
-            "ls -l /usr/share/postgresql/\$POSTGRES_VERSION/extension/hive_fork_manager--$haf.sql /usr/lib/postgresql/\$POSTGRES_VERSION/lib/libhfm-$haf.so"
+            "ls -l /usr/share/postgresql/\$POSTGRES_VERSION/extension/hive_fork_manager--$paf.sql /usr/lib/postgresql/\$POSTGRES_VERSION/lib/libhfm-$paf.so"
           echo "version=$version" >> "$GITHUB_OUTPUT"
-          echo "Image of HAF $haf with pixacore $version ($node)" >> "$GITHUB_STEP_SUMMARY"
+          echo "Image of PAF $paf with pixacore $version ($node)" >> "$GITHUB_STEP_SUMMARY"
 
       # A first start on an empty data directory, the way the API node setup makes it: the directory belongs
       # to the image's hived user (uid 1000; that setup's init_permissions gives it to that user). PostgreSQL
@@ -138,14 +139,14 @@ jobs:
       # defaults (16 GB of shared buffers) are sized for a server, not for this runner.
       - name: Start it once on an empty data directory
         run: |
-          datadir="$RUNNER_TEMP/haf-datadir"
+          datadir="$RUNNER_TEMP/paf-datadir"
           mkdir -p "$datadir"
           sudo chown 1000:1000 "$datadir"
           status=0
-          timeout 1200 docker run --name haf-first-start -e HAF_CI_MODE=1 \
+          timeout 1200 docker run --name paf-first-start -e HAF_CI_MODE=1 \
             -v "$datadir:/home/hived/datadir" "$IMAGE:build" --exit-before-sync > first-start.log 2>&1 || status=$?
           tail -n 80 first-start.log
-          docker rm haf-first-start > /dev/null 2>&1 || true
+          docker rm paf-first-start > /dev/null 2>&1 || true
           test "$status" = 0
           grep -q "Exiting docker entrypoint with status: 0" first-start.log
           pg=$(docker run --rm --entrypoint /bin/bash "$IMAGE:build" -c 'echo $POSTGRES_VERSION')
