@@ -1,11 +1,12 @@
-# HAF with the pixacore 1.31.0 node (hardfork 31)
+# PAF with the pixacore 1.31.0 node (hardfork 31)
 
-What an application that reads HAF sees once HAF is built with pixacore 1.31.0, the node of
+What an application that reads PAF sees once PAF is built with pixacore 1.31.0, the node of
 hardfork 31 (21 December 2026, 12:00 UTC).
 
-HAF pins pixacore 1.31.1, which is 1.31.0 with a build fix: the full build of 1.31.0, the one the
+PAF pins pixacore 1.31.1, which is 1.31.0 with a build fix: the full build of 1.31.0, the one the
 Docker image makes, did not compile. Nothing an application sees differs between the two. The image
-is `pixarex/haf:1.31.1`, built and checked by `.github/workflows/docker-image.yml`.
+is `pixarex/haf:1.31.1` (it was published before this repository was renamed PAF), built and checked by
+`.github/workflows/docker-image.yml`.
 
 ## Operation types
 
@@ -54,7 +55,7 @@ move nothing by themselves: the purchase is paid by the `nft_sold_operation` tha
 
 The expiration of such an offer is the largest time an operation can hold, 2106-02-07 06:28:15. The
 node writes every time after 2038-01-19 03:14:07 as the time 2^32 seconds earlier, so in JSON this one
-reads `"1969-12-31T23:59:59"`, and HAF's JSON is the node's. The typed operation holds the time itself:
+reads `"1969-12-31T23:59:59"`, and PAF's JSON is the node's. The typed operation holds the time itself:
 
 | | an offer that never expires |
 |---|---|
@@ -65,7 +66,7 @@ An application that reads the JSON treats a time before 1970 as that time plus 4
 
 ## Fields named after Pixa
 
-The node names the PXS and PIXA fields of operations after Pixa. HAF stores the JSON the node wrote
+The node names the PXS and PIXA fields of operations after Pixa. PAF stores the JSON the node wrote
 when the block was synced (`hafd.operations.body_value`), so:
 
 * a database synced anew with the 1.31.0 node holds Pixa's names in every block;
@@ -86,7 +87,7 @@ when the block was synced (`hafd.operations.body_value`), so:
 
 * An application that reads `body` or `body_value` by key reads both names
   (`coalesce(body_value->'pxs_payout', body_value->'hbd_payout')`).
-* JSON given to HAF (`body::hafd.operation`, and through it the typed operations,
+* JSON given to PAF (`body::hafd.operation`, and through it the typed operations,
   `hive.get_impacted_balances` and the state providers) is read with either name. Both names together
   are accepted only when they hold the same value.
 * The typed operations keep their columns: `(body::hafd.operation::hive.author_reward_operation).hbd_payout`

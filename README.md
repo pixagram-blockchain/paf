@@ -1,39 +1,52 @@
-# Pixagram HAF
+# PAF
 
-HAF (the Hive Application Framework) for [Pixagram](https://pixagram.com), the pixel-art blockchain
-forked from [Hive](https://hive.io). HAF runs a Pixagram node with a plugin, the SQL serializer, that
-writes every block, transaction and operation into PostgreSQL as it arrives. Applications then read
-the chain with SQL instead of polling a node, and HAF rewinds their data on its own when a block is
-forked out.
+PAF, the Pixa Application Framework, is [HAF](https://gitlab.syncad.com/hive/haf) (the Hive Application
+Framework) for [Pixagram](https://pixagram.com), the pixel-art blockchain forked from
+[Hive](https://hive.io). PAF runs a Pixagram node with a plugin, the SQL serializer, that writes every
+block, transaction and operation into PostgreSQL as it arrives. Applications then read the chain with
+SQL instead of polling a node, and PAF rewinds their data on its own when a block is forked out.
 
-On Pixagram, HAF is the database under the social and NFT APIs: [Pixamind](https://github.com/pixagram-blockchain/pixamind)
+On Pixagram, PAF is the database under the social and NFT APIs: [Pixamind](https://github.com/pixagram-blockchain/pixamind)
 indexes it to serve `bridge.*` and the rest of the social API that Hivemind serves on Hive.
 
-- Docker image: `pixarex/haf:<version>`, currently `pixarex/haf:1.31.1`
+- Docker image: `pixarex/paf:<version>`. The current one, 1.31.1, was published under the name this
+  repository had before, as `pixarex/haf:1.31.1`
 - Docs: https://pixa.org/wiki/
 
 ## Where it fits
 
 | Repository | What it is | Image |
 |---|---|---|
-| [pixacore](https://github.com/pixagram-blockchain/pixacore) | The blockchain node, `hived`. HAF builds it from the `hive` submodule | `pixarex/pixacore` |
-| **haf** (this repository) | That node plus the SQL serializer, PostgreSQL 17 and the `hive_fork_manager` extension | `pixarex/haf` |
-| [pixamind](https://github.com/pixagram-blockchain/pixamind) | Indexer and social API that replaces Hivemind. It runs as an application inside HAF's database | `pixarex/pixamind` |
-| [pixa-node-api](https://github.com/pixagram-blockchain/pixa-node-api) | The Docker Compose setup of a public API node: pixacore, HAF, Pixamind, Jussi and Caddy | |
+| [pixacore](https://github.com/pixagram-blockchain/pixacore) | The blockchain node, `hived`. PAF builds it from the `hive` submodule | `pixarex/pixacore` |
+| **paf** (this repository) | That node plus the SQL serializer, PostgreSQL 17 and the `hive_fork_manager` extension | `pixarex/paf` |
+| [pixamind](https://github.com/pixagram-blockchain/pixamind) | Indexer and social API that replaces Hivemind. It runs as an application inside PAF's database | `pixarex/pixamind` |
+| [pixa-node-api](https://github.com/pixagram-blockchain/pixa-node-api) | The Docker Compose setup of a public API node: pixacore, PAF, Pixamind, Jussi and Caddy | |
 
-A witness does not need HAF: [pixa-node-witness](https://github.com/pixagram-blockchain/pixa-node-witness)
+A witness does not need PAF: [pixa-node-witness](https://github.com/pixagram-blockchain/pixa-node-witness)
 runs pixacore alone.
+
+## Names
+
+This repository used to be named `haf`. PAF is the name of the repository, of its image and of the
+framework as Pixagram runs it. Inside, everything keeps the names HAF gave it, so that an application
+written for HAF runs unchanged and Hive's releases can still be merged:
+
+- the database `haf_block_log`, the roles `haf_admin` and `haf_app_admin`;
+- the schemas `hive` and `hafd`, and the extension `hive_fork_manager`;
+- the directories `haf_db_store/` and `haf_postgresql_conf.d/` of the data directory;
+- variables such as `HAF_CI_MODE`, and the files and folders of the sources.
 
 ## Versions
 
-The image is tagged with the version of the node it holds, so `pixarex/haf:1.31.1` holds the node of
-`pixarex/pixacore:1.31.1`. Run the two at the same version. The `mainnet` tag follows the current
+The image is tagged with the version of the node it holds: the image of version 1.31.1 holds the node
+of `pixarex/pixacore:1.31.1`. Run the two at the same version. The `mainnet` tag follows the current
 mainnet release.
 
 | Version | Image | Notes |
 |---|---|---|
-| 1.31.1 | `pixarex/haf:1.31.1` | The node of hardfork 31, which activates on **21 December 2026 at 12:00 UTC**. Adds the NFT operations; see [doc/pixa_node_1.31.0.md](doc/pixa_node_1.31.0.md) for what applications see |
-| up to 1.30.1 | `pixadock/pixagram-haf` | Published under the old name. Same image, older node |
+| after 1.31.1 | `pixarex/paf:<version>` | Published as PAF |
+| 1.31.1 | `pixarex/haf:1.31.1` | Published under the earlier name, and `pixarex/haf:mainnet` stays on it. The node of hardfork 31, which activated on **21 December 2026 at 12:00 UTC**. Adds the NFT operations; see [doc/pixa_node_1.31.0.md](doc/pixa_node_1.31.0.md) for what applications see |
+| up to 1.30.1 | `pixadock/pixagram-haf` | Published under an older name. Same image, older node |
 
 The data directory keeps its old name: in pixa-node-api it is `pixagram-haf/`, mounted at
 `/home/hived/datadir`. It holds the node's `blockchain/` and PostgreSQL's `haf_db_store/`. To override
@@ -45,7 +58,7 @@ lower them; pixa-node-api's README shows how.
 
 Use [pixa-node-api](https://github.com/pixagram-blockchain/pixa-node-api). It sets up the data
 directory, the PostgreSQL roles Pixamind needs (`PG_ACCESS`), the open-file limits and the health
-check, and starts HAF after pixacore so it can sync from it.
+check, and starts PAF after pixacore so it can sync from it.
 
 The image's entrypoint, `/home/hived/docker_entrypoint.sh`, creates the database on first start,
 starts PostgreSQL (database `haf_block_log`, port 5432) and then the node. It reads these variables,
@@ -58,18 +71,18 @@ among others:
 | `PG_ACCESS` | apps and pghero from `172.0.0.0/8` | Lines written to `pg_hba.conf` |
 | `HIVED_UID` | `1000` | The uid the node runs as |
 
-**`HIVED_UID` with a value other than 1000 does not work in 1.31.1.** The entrypoint printed that it
-remapped the user, but the node kept uid 1000 and failed on a data directory owned by another user.
-The fix ([#7](https://github.com/pixagram-blockchain/haf/pull/7)) is merged on `main` but is in no
-released image yet; it ships with the first release after hardfork 31. Until then, give the data
-directory to uid 1000, as pixa-node-api's `init_permissions` service does.
+**`HIVED_UID` with a value other than 1000 does not work in `pixarex/haf:1.31.1`.** The entrypoint
+printed that it remapped the user, but the node kept uid 1000 and failed on a data directory owned by
+another user. The fix ([#7](https://github.com/pixagram-blockchain/paf/pull/7)) is merged on `main`, so
+every image published as `pixarex/paf` has it. With `pixarex/haf:1.31.1`, give the data directory to
+uid 1000, as pixa-node-api's `init_permissions` service does.
 
 ## Build
 
 ```bash
-git clone --recursive https://github.com/pixagram-blockchain/haf.git
-cd haf
-docker build --target=instance -t haf:local .
+git clone --recursive https://github.com/pixagram-blockchain/paf.git
+cd paf
+docker build --target=instance -t paf:local .
 ```
 
 `--recursive` brings the `hive` submodule, which is pixacore at the pinned commit. The full build
@@ -94,7 +107,7 @@ it. It runs on:
 | Event | What happens |
 |---|---|
 | A pull request that changes what the image is built from | Builds and checks. Pushes nothing |
-| A published GitHub release | Builds, checks and pushes `pixarex/haf:<version>`, then moves `mainnet` to it unless the release is a pre-release |
+| A published GitHub release | Builds, checks and pushes `pixarex/paf:<version>`, then moves `mainnet` to it unless the release is a pre-release |
 | A manual run (Actions, then *Docker image*, then *Run workflow*) | Builds and checks. Pushes only with `push` ticked, and moves `mainnet` only with `mainnet` ticked as well |
 
 Merging to `main` publishes nothing. To release:
@@ -102,15 +115,15 @@ Merging to `main` publishes nothing. To release:
 1. Pin the pixacore version in `hive` and merge it.
 2. Publish a GitHub release whose tag is `v` plus the node's version, for example `v1.31.1`. The
    workflow fails if the tag and the node disagree.
-3. Check that `pixarex/haf:<version>` is on Docker Hub, then move pixa-node-api to it.
+3. Check that `pixarex/paf:<version>` is on Docker Hub, then move pixa-node-api to it.
 
 Pushing needs the secrets `DOCKERHUB_USERNAME` and `DOCKERHUB_TOKEN` (a token that can write to
-`pixarex/haf`), set on this repository or the organization. The workflow checks them before the long
+`pixarex/paf`), set on this repository or the organization. The workflow checks them before the long
 build, so a missing or read-only token fails before anything is compiled.
 
-## Building an application on HAF
+## Building an application on PAF
 
-HAF's SQL interface is the same as Hive's, so Hive's documentation applies:
+PAF's SQL interface is HAF's, so Hive's documentation applies:
 
 - [doc/HAF_Overview.md](doc/HAF_Overview.md): how HAF works (upstream's README)
 - [src/hive_fork_manager/Readme.md](src/hive_fork_manager/Readme.md): the `hive` schema and the API applications use

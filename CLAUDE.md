@@ -1,8 +1,18 @@
-# HAF (Hive Application Framework) - Claude Code Instructions
+# PAF (Pixa Application Framework) - Claude Code Instructions
 
 ## Project Overview
 
-HAF is the Hive Application Framework - a PostgreSQL-based indexing layer for the Hive blockchain. It runs alongside hived to provide SQL access to blockchain data for applications.
+PAF is Pixagram's fork of HAF, the Hive Application Framework - a PostgreSQL-based indexing layer for the blockchain. It runs alongside hived (pixacore, the `hive` submodule) to provide SQL access to blockchain data for applications. The repository was named `haf` before; `README.md` describes it as Pixagram runs it.
+
+## Names
+
+PAF is the name of the repository, of its Docker image (`pixarex/paf`) and of the framework in Pixagram's documentation. Nothing inside is renamed:
+
+- the database `haf_block_log`, the roles `haf_admin` and `haf_app_admin`
+- the schemas `hive` and `hafd`, the extension `hive_fork_manager`
+- `HAF_*` variables, the directories `haf_db_store/` and `haf_postgresql_conf.d/`, and the names of files and folders
+
+Applications written for HAF (Pixamind, reputation_tracker, PAFAH) rely on these names, and keeping them lets Hive's releases be merged. The sections below are upstream's and say HAF.
 
 ## Quick Test Mode
 
