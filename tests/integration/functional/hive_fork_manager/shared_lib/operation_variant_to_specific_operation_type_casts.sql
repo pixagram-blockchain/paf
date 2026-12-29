@@ -1821,6 +1821,44 @@ END;
 $BODY$
 ;
 
+-- Pixa: virtual operations 95 and 96 (pixacore 1.32.1, hardfork 32)
+DROP PROCEDURE IF EXISTS check_operation_to_convert_request_returned_operation;
+CREATE PROCEDURE check_operation_to_convert_request_returned_operation()
+LANGUAGE 'plpgsql'
+AS
+$BODY$
+DECLARE
+  op hive.convert_request_returned_operation;
+BEGIN
+  raise notice 'checking conversion to convert_request_returned_operation';
+  op := '{"type": "convert_request_returned_operation","value": {"owner": "alice","requestid": 4294967295,"amount": {"amount": "125000","nai": "@@000000013","precision": 3}}}'::JSONB::hafd.operation::hive.convert_request_returned_operation;
+  ASSERT (select op.owner = 'alice'), format('Unexpected value of convert_request_returned_operation.owner: %s', op.owner);
+  ASSERT (select op.requestid = 4294967295), format('Unexpected value of convert_request_returned_operation.requestid: %s', op.requestid);
+  ASSERT (select op.amount = '(125000,3,@@000000013)'::hive.asset), format('Unexpected value of convert_request_returned_operation.amount: %s', op.amount);
+END;
+$BODY$
+;
+
+DROP PROCEDURE IF EXISTS check_operation_to_account_restriction_changed_operation;
+CREATE PROCEDURE check_operation_to_account_restriction_changed_operation()
+LANGUAGE 'plpgsql'
+AS
+$BODY$
+DECLARE
+  op hive.account_restriction_changed_operation;
+BEGIN
+  raise notice 'checking conversion to account_restriction_changed_operation';
+  op := '{"type": "account_restriction_changed_operation","value": {"account": "alice","blacklist": "transfer","restricted": true}}'::JSONB::hafd.operation::hive.account_restriction_changed_operation;
+  ASSERT (select op.account = 'alice'), format('Unexpected value of account_restriction_changed_operation.account: %s', op.account);
+  ASSERT (select op.blacklist = 'transfer'), format('Unexpected value of account_restriction_changed_operation.blacklist: %s', op.blacklist);
+  ASSERT (select op.restricted = TRUE), format('Unexpected value of account_restriction_changed_operation.restricted: %s', op.restricted);
+  op := '{"type": "account_restriction_changed_operation","value": {"account": "alice","blacklist": "vote","restricted": false}}'::JSONB::hafd.operation::hive.account_restriction_changed_operation;
+  ASSERT (select op.blacklist = 'vote'), format('Unexpected value of account_restriction_changed_operation.blacklist: %s', op.blacklist);
+  ASSERT (select op.restricted = FALSE), format('Unexpected value of account_restriction_changed_operation.restricted: %s', op.restricted);
+END;
+$BODY$
+;
+
 DROP PROCEDURE IF EXISTS haf_admin_test_when;
 CREATE PROCEDURE haf_admin_test_when()
     LANGUAGE 'plpgsql'
@@ -1925,6 +1963,8 @@ BEGIN
   CALL check_operation_to_declined_voting_rights_operation();
   CALL check_operation_to_nft_sold_operation();
   CALL check_operation_to_nft_royalty_operation();
+  CALL check_operation_to_convert_request_returned_operation();
+  CALL check_operation_to_account_restriction_changed_operation();
 END;
 $BODY$
 ;

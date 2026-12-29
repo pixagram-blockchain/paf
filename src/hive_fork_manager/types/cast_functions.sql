@@ -569,3 +569,14 @@ CREATE OR REPLACE FUNCTION hive._operation_to_nft_royalty_operation(
 AS 'MODULE_PATHNAME',
 'operation_to_nft_royalty_operation';
 
+CREATE OR REPLACE FUNCTION hive._operation_to_convert_request_returned_operation(
+  hafd.operation
+) RETURNS hive.convert_request_returned_operation LANGUAGE c IMMUTABLE STRICT PARALLEL SAFE
+AS 'MODULE_PATHNAME',
+'operation_to_convert_request_returned_operation';
+
+CREATE OR REPLACE FUNCTION hive._operation_to_account_restriction_changed_operation(
+  hafd.operation
+) RETURNS hive.account_restriction_changed_operation LANGUAGE c IMMUTABLE STRICT PARALLEL SAFE
+AS 'MODULE_PATHNAME',
+'operation_to_account_restriction_changed_operation';

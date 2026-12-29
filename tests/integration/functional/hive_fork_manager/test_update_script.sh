@@ -298,11 +298,13 @@ exec_sql "CREATE SCHEMA workaround;
           "
 update_database
 
-# Pixa: pixacore 1.31.0 (hardfork 31) made operation 37 the nft_operation and added the virtual operations 93 and 94.
+# Pixa: pixacore 1.31.0 (hardfork 31) made operation 37 the nft_operation and added the virtual operations 93 and 94,
+# pixacore 1.32.1 (hardfork 32) added the virtual operations 95 and 96.
 # hived writes hafd.operation_types only when it initializes an empty database, so the update corrects the rows.
-NFT_OPERATION_TYPES="select id, name, is_virtual from hafd.operation_types where id in (37, 93, 94) order by id"
+PIXA_OPERATION_TYPES="select id, name, is_virtual from hafd.operation_types where id = 37 or id >= 93 order by id"
+PIXA_OPERATION_TYPES_EXPECTED="37|hive::protocol::nft_operation|f\n93|hive::protocol::nft_sold_operation|t\n94|hive::protocol::nft_royalty_operation|t\n95|hive::protocol::convert_request_returned_operation|t\n96|hive::protocol::account_restriction_changed_operation|t"
 
-printf "\nTEST: A database written by a node older than pixacore 1.31.0 gets the operation types of hardfork 31.\n"
+printf "\nTEST: A database written by a node older than pixacore 1.31.0 gets the operation types of hardforks 31 and 32.\n"
 prepare_database
 exec_sql "insert into hafd.operation_types values
             (36, 'hive::protocol::decline_voting_rights_operation', false),
@@ -311,15 +313,15 @@ exec_sql "insert into hafd.operation_types values
             (91, 'hive::protocol::proxy_cleared_operation', true),
             (92, 'hive::protocol::declined_voting_rights_operation', true)"
 update_database
-check_query_result "$NFT_OPERATION_TYPES" "37|hive::protocol::nft_operation|f\n93|hive::protocol::nft_sold_operation|t\n94|hive::protocol::nft_royalty_operation|t"
-check_query_result "select count(*) from hafd.operation_types" "7"
+check_query_result "$PIXA_OPERATION_TYPES" "$PIXA_OPERATION_TYPES_EXPECTED"
+check_query_result "select count(*) from hafd.operation_types" "9"
 
 printf "\nTEST: Updating again changes nothing in the operation types.\n"
 update_database
-check_query_result "$NFT_OPERATION_TYPES" "37|hive::protocol::nft_operation|f\n93|hive::protocol::nft_sold_operation|t\n94|hive::protocol::nft_royalty_operation|t"
-check_query_result "select count(*) from hafd.operation_types" "7"
+check_query_result "$PIXA_OPERATION_TYPES" "$PIXA_OPERATION_TYPES_EXPECTED"
+check_query_result "select count(*) from hafd.operation_types" "9"
 
-printf "\nTEST: A database written by pixacore 1.31.0 keeps its operation types.\n"
+printf "\nTEST: A database written by pixacore 1.31.0 keeps its operation types and gets the ones of hardfork 32.\n"
 prepare_database
 exec_sql "insert into hafd.operation_types values
             (37, 'hive::protocol::nft_operation', false),
@@ -327,8 +329,21 @@ exec_sql "insert into hafd.operation_types values
             (93, 'hive::protocol::nft_sold_operation', true),
             (94, 'hive::protocol::nft_royalty_operation', true)"
 update_database
-check_query_result "$NFT_OPERATION_TYPES" "37|hive::protocol::nft_operation|f\n93|hive::protocol::nft_sold_operation|t\n94|hive::protocol::nft_royalty_operation|t"
-check_query_result "select count(*) from hafd.operation_types" "4"
+check_query_result "$PIXA_OPERATION_TYPES" "$PIXA_OPERATION_TYPES_EXPECTED"
+check_query_result "select count(*) from hafd.operation_types" "6"
+
+printf "\nTEST: A database written by pixacore 1.32.1 keeps its operation types.\n"
+prepare_database
+exec_sql "insert into hafd.operation_types values
+            (37, 'hive::protocol::nft_operation', false),
+            (92, 'hive::protocol::declined_voting_rights_operation', true),
+            (93, 'hive::protocol::nft_sold_operation', true),
+            (94, 'hive::protocol::nft_royalty_operation', true),
+            (95, 'hive::protocol::convert_request_returned_operation', true),
+            (96, 'hive::protocol::account_restriction_changed_operation', true)"
+update_database
+check_query_result "$PIXA_OPERATION_TYPES" "$PIXA_OPERATION_TYPES_EXPECTED"
+check_query_result "select count(*) from hafd.operation_types" "6"
 
 printf "\nTEST: An empty table of operation types stays empty: hived fills it when it initializes the database.\n"
 prepare_database
