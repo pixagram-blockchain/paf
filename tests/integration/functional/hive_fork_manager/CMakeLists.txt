@@ -386,6 +386,8 @@ SET_TESTS_PROPERTIES(
  ADD_SQL_FUNCTIONAL_TEST( shared_lib/operation_to_text_conversion.sql )
  ADD_SQL_FUNCTIONAL_TEST( shared_lib/operation_variant_to_specific_operation_type_casts.sql )
  ADD_SQL_FUNCTIONAL_TEST( shared_lib/nft_operations.sql )
+ ADD_SQL_FUNCTIONAL_TEST( shared_lib/hf32_operations.sql )
+ ADD_SQL_FUNCTIONAL_TEST( shared_lib/process_operation_pairs.sql )
  ADD_SQL_FUNCTIONAL_TEST( shared_lib/pixa_field_names.sql )
  ADD_SQL_FUNCTIONAL_TEST( shared_lib/calculate_schema_hash.sql )
  ADD_SQL_FUNCTIONAL_TEST( shared_lib/get_vesting_balance/get_vesting_balance.sql )

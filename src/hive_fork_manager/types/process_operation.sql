@@ -5,8 +5,10 @@
 -- Pixa: the node names the PXS and PIXA fields after Pixa in JSON (pxs_payout, reward_pixa, percent_pxs, ...) while the
 -- concrete types keep the column names they have always had (hbd_payout, reward_hive, percent_hbd, ...). jsonb_populate_record
 -- goes by name and would leave those columns NULL, so an operation that holds one of them (also in its chain properties)
--- is built through hafd.operation, which goes by position and reads both spellings. The NFT operation is built
--- the same way for its action and its expiration.
+-- is built through hafd.operation, which goes by position and reads both spellings. The same way is taken for what
+-- jsonb_populate_record cannot read: the pairs of an authority (["alice", 1]) and of the properties of a witness,
+-- the extensions that are a record in SQL and a list in JSON, and the action of an NFT operation. Through
+-- hafd.operation an empty json_metadata or posting_json_metadata is NULL.
 DROP FUNCTION IF EXISTS hive.process_operation;
 CREATE OR REPLACE FUNCTION hive.process_operation(
   op RECORD,
@@ -30,8 +32,8 @@ BEGIN
     WHEN 6 THEN EXECUTE format('SELECT %I.%I($1, jsonb_populate_record(NULL::hive.limit_order_cancel_operation, $1.body_value))', namespace, proc) USING op;
     WHEN 7 THEN EXECUTE format('SELECT %I.%I($1, jsonb_populate_record(NULL::hive.feed_publish_operation, $1.body_value))', namespace, proc) USING op;
     WHEN 8 THEN EXECUTE format('SELECT %I.%I($1, jsonb_populate_record(NULL::hive.convert_operation, $1.body_value))', namespace, proc) USING op;
-    WHEN 9 THEN EXECUTE format('SELECT %I.%I($1, jsonb_populate_record(NULL::hive.account_create_operation, $1.body_value))', namespace, proc) USING op;
-    WHEN 10 THEN EXECUTE format('SELECT %I.%I($1, jsonb_populate_record(NULL::hive.account_update_operation, $1.body_value))', namespace, proc) USING op;
+    WHEN 9 THEN EXECUTE format('SELECT %I.%I($1, jsonb_build_object(''type'', ''account_create_operation'', ''value'', $1.body_value)::hafd.operation::hive.account_create_operation)', namespace, proc) USING op;
+    WHEN 10 THEN EXECUTE format('SELECT %I.%I($1, jsonb_build_object(''type'', ''account_update_operation'', ''value'', $1.body_value)::hafd.operation::hive.account_update_operation)', namespace, proc) USING op;
     WHEN 11 THEN EXECUTE format('SELECT %I.%I($1, jsonb_build_object(''type'', ''witness_update_operation'', ''value'', $1.body_value)::hafd.operation::hive.witness_update_operation)', namespace, proc) USING op;
     WHEN 12 THEN EXECUTE format('SELECT %I.%I($1, jsonb_populate_record(NULL::hive.account_witness_vote_operation, $1.body_value))', namespace, proc) USING op;
     WHEN 13 THEN EXECUTE format('SELECT %I.%I($1, jsonb_populate_record(NULL::hive.account_witness_proxy_operation, $1.body_value))', namespace, proc) USING op;
@@ -44,9 +46,9 @@ BEGIN
     WHEN 20 THEN EXECUTE format('SELECT %I.%I($1, jsonb_populate_record(NULL::hive.set_withdraw_vesting_route_operation, $1.body_value))', namespace, proc) USING op;
     WHEN 21 THEN EXECUTE format('SELECT %I.%I($1, jsonb_populate_record(NULL::hive.limit_order_create2_operation, $1.body_value))', namespace, proc) USING op;
     WHEN 22 THEN EXECUTE format('SELECT %I.%I($1, jsonb_populate_record(NULL::hive.claim_account_operation, $1.body_value))', namespace, proc) USING op;
-    WHEN 23 THEN EXECUTE format('SELECT %I.%I($1, jsonb_populate_record(NULL::hive.create_claimed_account_operation, $1.body_value))', namespace, proc) USING op;
-    WHEN 24 THEN EXECUTE format('SELECT %I.%I($1, jsonb_populate_record(NULL::hive.request_account_recovery_operation, $1.body_value))', namespace, proc) USING op;
-    WHEN 25 THEN EXECUTE format('SELECT %I.%I($1, jsonb_populate_record(NULL::hive.recover_account_operation, $1.body_value))', namespace, proc) USING op;
+    WHEN 23 THEN EXECUTE format('SELECT %I.%I($1, jsonb_build_object(''type'', ''create_claimed_account_operation'', ''value'', $1.body_value)::hafd.operation::hive.create_claimed_account_operation)', namespace, proc) USING op;
+    WHEN 24 THEN EXECUTE format('SELECT %I.%I($1, jsonb_build_object(''type'', ''request_account_recovery_operation'', ''value'', $1.body_value)::hafd.operation::hive.request_account_recovery_operation)', namespace, proc) USING op;
+    WHEN 25 THEN EXECUTE format('SELECT %I.%I($1, jsonb_build_object(''type'', ''recover_account_operation'', ''value'', $1.body_value)::hafd.operation::hive.recover_account_operation)', namespace, proc) USING op;
     WHEN 26 THEN EXECUTE format('SELECT %I.%I($1, jsonb_populate_record(NULL::hive.change_recovery_account_operation, $1.body_value))', namespace, proc) USING op;
     WHEN 27 THEN EXECUTE format('SELECT %I.%I($1, jsonb_build_object(''type'', ''escrow_transfer_operation'', ''value'', $1.body_value)::hafd.operation::hive.escrow_transfer_operation)', namespace, proc) USING op;
     WHEN 28 THEN EXECUTE format('SELECT %I.%I($1, jsonb_populate_record(NULL::hive.escrow_dispute_operation, $1.body_value))', namespace, proc) USING op;
@@ -65,15 +67,18 @@ BEGIN
     WHEN 38 THEN EXECUTE format('SELECT %I.%I($1, jsonb_populate_record(NULL::hive.set_reset_account_operation, $1.body_value))', namespace, proc) USING op;
     WHEN 39 THEN EXECUTE format('SELECT %I.%I($1, jsonb_build_object(''type'', ''claim_reward_balance_operation'', ''value'', $1.body_value)::hafd.operation::hive.claim_reward_balance_operation)', namespace, proc) USING op;
     WHEN 40 THEN EXECUTE format('SELECT %I.%I($1, jsonb_populate_record(NULL::hive.delegate_vesting_shares_operation, $1.body_value))', namespace, proc) USING op;
-    WHEN 41 THEN EXECUTE format('SELECT %I.%I($1, jsonb_populate_record(NULL::hive.account_create_with_delegation_operation, $1.body_value))', namespace, proc) USING op;
-    WHEN 42 THEN EXECUTE format('SELECT %I.%I($1, jsonb_populate_record(NULL::hive.witness_set_properties_operation, $1.body_value))', namespace, proc) USING op;
-    WHEN 43 THEN EXECUTE format('SELECT %I.%I($1, jsonb_populate_record(NULL::hive.account_update2_operation, $1.body_value))', namespace, proc) USING op;
+    WHEN 41 THEN EXECUTE format('SELECT %I.%I($1, jsonb_build_object(''type'', ''account_create_with_delegation_operation'', ''value'', $1.body_value)::hafd.operation::hive.account_create_with_delegation_operation)', namespace, proc) USING op;
+    -- Pixa: the props of 42 are pairs ([["key", "02..."], ...] in JSON), which jsonb_populate_record refuses
+    -- ("malformed record literal"). Cast, the function gets their values decoded, the blacklists of a witness
+    -- (pixacore 1.32.1) as lists of names.
+    WHEN 42 THEN EXECUTE format('SELECT %I.%I($1, jsonb_build_object(''type'', ''witness_set_properties_operation'', ''value'', $1.body_value)::hafd.operation::hive.witness_set_properties_operation)', namespace, proc) USING op;
+    WHEN 43 THEN EXECUTE format('SELECT %I.%I($1, jsonb_build_object(''type'', ''account_update2_operation'', ''value'', $1.body_value)::hafd.operation::hive.account_update2_operation)', namespace, proc) USING op;
     WHEN 44 THEN EXECUTE format('SELECT %I.%I($1, jsonb_populate_record(NULL::hive.create_proposal_operation, $1.body_value))', namespace, proc) USING op;
     WHEN 45 THEN EXECUTE format('SELECT %I.%I($1, jsonb_populate_record(NULL::hive.update_proposal_votes_operation, $1.body_value))', namespace, proc) USING op;
     WHEN 46 THEN EXECUTE format('SELECT %I.%I($1, jsonb_populate_record(NULL::hive.remove_proposal_operation, $1.body_value))', namespace, proc) USING op;
-    WHEN 47 THEN EXECUTE format('SELECT %I.%I($1, jsonb_populate_record(NULL::hive.update_proposal_operation, $1.body_value))', namespace, proc) USING op;
+    WHEN 47 THEN EXECUTE format('SELECT %I.%I($1, jsonb_build_object(''type'', ''update_proposal_operation'', ''value'', $1.body_value)::hafd.operation::hive.update_proposal_operation)', namespace, proc) USING op;
     WHEN 48 THEN EXECUTE format('SELECT %I.%I($1, jsonb_populate_record(NULL::hive.collateralized_convert_operation, $1.body_value))', namespace, proc) USING op;
-    WHEN 49 THEN EXECUTE format('SELECT %I.%I($1, jsonb_populate_record(NULL::hive.recurrent_transfer_operation, $1.body_value))', namespace, proc) USING op;
+    WHEN 49 THEN EXECUTE format('SELECT %I.%I($1, jsonb_build_object(''type'', ''recurrent_transfer_operation'', ''value'', $1.body_value)::hafd.operation::hive.recurrent_transfer_operation)', namespace, proc) USING op;
     WHEN 50 THEN EXECUTE format('SELECT %I.%I($1, jsonb_populate_record(NULL::hive.fill_convert_request_operation, $1.body_value))', namespace, proc) USING op;
     WHEN 51 THEN EXECUTE format('SELECT %I.%I($1, jsonb_build_object(''type'', ''author_reward_operation'', ''value'', $1.body_value)::hafd.operation::hive.author_reward_operation)', namespace, proc) USING op;
     WHEN 52 THEN EXECUTE format('SELECT %I.%I($1, jsonb_populate_record(NULL::hive.curation_reward_operation, $1.body_value))', namespace, proc) USING op;
@@ -107,8 +112,8 @@ BEGIN
     WHEN 80 THEN EXECUTE format('SELECT %I.%I($1, jsonb_populate_record(NULL::hive.account_created_operation, $1.body_value))', namespace, proc) USING op;
     WHEN 81 THEN EXECUTE format('SELECT %I.%I($1, jsonb_populate_record(NULL::hive.fill_collateralized_convert_request_operation, $1.body_value))', namespace, proc) USING op;
     WHEN 82 THEN EXECUTE format('SELECT %I.%I($1, jsonb_populate_record(NULL::hive.system_warning_operation, $1.body_value))', namespace, proc) USING op;
-    WHEN 83 THEN EXECUTE format('SELECT %I.%I($1, jsonb_populate_record(NULL::hive.fill_recurrent_transfer_operation, $1.body_value))', namespace, proc) USING op;
-    WHEN 84 THEN EXECUTE format('SELECT %I.%I($1, jsonb_populate_record(NULL::hive.failed_recurrent_transfer_operation, $1.body_value))', namespace, proc) USING op;
+    WHEN 83 THEN EXECUTE format('SELECT %I.%I($1, jsonb_build_object(''type'', ''fill_recurrent_transfer_operation'', ''value'', $1.body_value)::hafd.operation::hive.fill_recurrent_transfer_operation)', namespace, proc) USING op;
+    WHEN 84 THEN EXECUTE format('SELECT %I.%I($1, jsonb_build_object(''type'', ''failed_recurrent_transfer_operation'', ''value'', $1.body_value)::hafd.operation::hive.failed_recurrent_transfer_operation)', namespace, proc) USING op;
     WHEN 85 THEN EXECUTE format('SELECT %I.%I($1, jsonb_populate_record(NULL::hive.limit_order_cancelled_operation, $1.body_value))', namespace, proc) USING op;
     WHEN 86 THEN EXECUTE format('SELECT %I.%I($1, jsonb_populate_record(NULL::hive.producer_missed_operation, $1.body_value))', namespace, proc) USING op;
     WHEN 87 THEN EXECUTE format('SELECT %I.%I($1, jsonb_populate_record(NULL::hive.proposal_fee_operation, $1.body_value))', namespace, proc) USING op;
@@ -119,6 +124,8 @@ BEGIN
     WHEN 92 THEN EXECUTE format('SELECT %I.%I($1, jsonb_populate_record(NULL::hive.declined_voting_rights_operation, $1.body_value))', namespace, proc) USING op;
     WHEN 93 THEN EXECUTE format('SELECT %I.%I($1, jsonb_populate_record(NULL::hive.nft_sold_operation, $1.body_value))', namespace, proc) USING op;
     WHEN 94 THEN EXECUTE format('SELECT %I.%I($1, jsonb_populate_record(NULL::hive.nft_royalty_operation, $1.body_value))', namespace, proc) USING op;
+    WHEN 95 THEN EXECUTE format('SELECT %I.%I($1, jsonb_populate_record(NULL::hive.convert_request_returned_operation, $1.body_value))', namespace, proc) USING op;
+    WHEN 96 THEN EXECUTE format('SELECT %I.%I($1, jsonb_populate_record(NULL::hive.account_restriction_changed_operation, $1.body_value))', namespace, proc) USING op;
     ELSE RAISE 'Invalid operation type %', op.op_type_id;
   END CASE;
 END;

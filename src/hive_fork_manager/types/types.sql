@@ -1001,5 +1001,20 @@ CREATE TYPE hive.nft_royalty_operation AS (
   royalty hive.asset
 );
 
+-- Pixa: virtual operations 95 and 96 (pixacore 1.32.1, hardfork 32)
+DROP TYPE IF EXISTS hive.convert_request_returned_operation CASCADE;
+CREATE TYPE hive.convert_request_returned_operation AS (
+  owner hafd.account_name_type,
+  requestid int8, -- uint32_t: 4 bytes, but unsigned (int8)
+  amount hive.asset
+);
+
+DROP TYPE IF EXISTS hive.account_restriction_changed_operation CASCADE;
+CREATE TYPE hive.account_restriction_changed_operation AS (
+  account hafd.account_name_type,
+  blacklist text, -- 'transfer' or 'vote'
+  restricted boolean
+);
+
 DROP TYPE IF EXISTS hive.void_t CASCADE;
 CREATE TYPE hive.void_t AS ();

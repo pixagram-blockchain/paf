@@ -9,7 +9,7 @@ SQL instead of polling a node, and PAF rewinds their data on its own when a bloc
 On Pixagram, PAF is the database under the social and NFT APIs: [Pixamind](https://github.com/pixagram-blockchain/pixamind)
 indexes it to serve `bridge.*` and the rest of the social API that Hivemind serves on Hive.
 
-- Docker image: `pixarex/paf:<version>`. The current one, 1.31.1, was published under the name this
+- Docker image: `pixarex/paf:<version>`, from 1.32.1 on. 1.31.1 was published under the name this
   repository had before, as `pixarex/haf:1.31.1`
 - Docs: https://pixa.org/wiki/
 
@@ -38,13 +38,13 @@ written for HAF runs unchanged and Hive's releases can still be merged:
 
 ## Versions
 
-The image is tagged with the version of the node it holds: the image of version 1.31.1 holds the node
-of `pixarex/pixacore:1.31.1`. Run the two at the same version. The `mainnet` tag follows the current
+The image is tagged with the version of the node it holds: the image of version 1.32.1 holds the node
+of `pixarex/pixacore:1.32.1`. Run the two at the same version. The `mainnet` tag follows the current
 mainnet release.
 
 | Version | Image | Notes |
 |---|---|---|
-| after 1.31.1 | `pixarex/paf:<version>` | Published as PAF |
+| 1.32.1 | `pixarex/paf:1.32.1` | The first image published as PAF. The node of hardfork 32 (**31 December 2026 at 12:00 UTC**): limits on conversions between PXS and PIXA, and blacklists of the witnesses; see [doc/pixa_node_1.32.1.md](doc/pixa_node_1.32.1.md) for what applications see |
 | 1.31.1 | `pixarex/haf:1.31.1` | Published under the earlier name, and `pixarex/haf:mainnet` stays on it. The node of hardfork 31, which activated on **21 December 2026 at 12:00 UTC**. Adds the NFT operations; see [doc/pixa_node_1.31.0.md](doc/pixa_node_1.31.0.md) for what applications see |
 | up to 1.30.1 | `pixadock/pixagram-haf` | Published under an older name. Same image, older node |
 
@@ -113,7 +113,7 @@ it. It runs on:
 Merging to `main` publishes nothing. To release:
 
 1. Pin the pixacore version in `hive` and merge it.
-2. Publish a GitHub release whose tag is `v` plus the node's version, for example `v1.31.1`. The
+2. Publish a GitHub release whose tag is `v` plus the node's version, for example `v1.32.1`. The
    workflow fails if the tag and the node disagree.
 3. Check that `pixarex/paf:<version>` is on Docker Hub, then move pixa-node-api to it.
 
@@ -131,7 +131,9 @@ PAF's SQL interface is HAF's, so Hive's documentation applies:
 - [doc/HAF_Detailed_Deployment.md](doc/HAF_Detailed_Deployment.md): building and deploying by hand
 
 What differs on Pixagram are the operations: from 1.31 the chain has NFT operations (ids 37, 93 and 94),
-described in [doc/pixa_node_1.31.0.md](doc/pixa_node_1.31.0.md).
+described in [doc/pixa_node_1.31.0.md](doc/pixa_node_1.31.0.md), and from 1.32 virtual operations for
+conversions that come back and for restricted accounts (ids 95 and 96), described in
+[doc/pixa_node_1.32.1.md](doc/pixa_node_1.32.1.md).
 
 ## Credits
 

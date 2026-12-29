@@ -3,8 +3,8 @@
 What an application that reads PAF sees once PAF is built with pixacore 1.31.0, the node of
 hardfork 31 (21 December 2026, 12:00 UTC).
 
-PAF pins pixacore 1.31.1, which is 1.31.0 with a build fix: the full build of 1.31.0, the one the
-Docker image makes, did not compile. Nothing an application sees differs between the two. The image
+PAF 1.31.1 pins pixacore 1.31.1, which is 1.31.0 with a build fix: the full build of 1.31.0, the one the
+Docker image makes, did not compile. Nothing an application sees differs between the two. Its image
 is `pixarex/haf:1.31.1` (it was published before this repository was renamed PAF), built and checked by
 `.github/workflows/docker-image.yml`.
 

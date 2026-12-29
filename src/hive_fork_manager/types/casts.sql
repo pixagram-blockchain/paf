@@ -377,3 +377,11 @@ CREATE CAST (hafd.operation AS hive.nft_sold_operation)
 CREATE CAST (hafd.operation AS hive.nft_royalty_operation)
   WITH FUNCTION hive._operation_to_nft_royalty_operation
   AS ASSIGNMENT;
+
+CREATE CAST (hafd.operation AS hive.convert_request_returned_operation)
+  WITH FUNCTION hive._operation_to_convert_request_returned_operation
+  AS ASSIGNMENT;
+
+CREATE CAST (hafd.operation AS hive.account_restriction_changed_operation)
+  WITH FUNCTION hive._operation_to_account_restriction_changed_operation
+  AS ASSIGNMENT;

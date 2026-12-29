@@ -95,8 +95,8 @@ BEGIN
 
   -- an operation of a type that is not known is refused, as before
   BEGIN
-    PERFORM hive.process_operation( o, 'public', 'on_nft' ) FROM ( SELECT 8 AS id, 95::SMALLINT AS op_type_id, '{}'::JSONB AS body_value ) o;
-    RAISE EXCEPTION 'operation type 95 was taken' USING ERRCODE = 'assert_failure';
+    PERFORM hive.process_operation( o, 'public', 'on_nft' ) FROM ( SELECT 8 AS id, 97::SMALLINT AS op_type_id, '{}'::JSONB AS body_value ) o;
+    RAISE EXCEPTION 'operation type 97 was taken' USING ERRCODE = 'assert_failure';
   EXCEPTION WHEN raise_exception THEN
     NULL;
   END;
